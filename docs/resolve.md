@@ -170,6 +170,52 @@ documents the program under **Per-roll anchoring** and the engine reference.
 
 ---
 
+### Already-merged linear RGB TIFFs
+
+`engine/scan/tiff_to_exr.py` takes one whole frame per TIFF, preserving source
+numeric IDs and gaps without implicit orientation changes. Supply normalised
+linear RGB as `uint8` (0–255 mapped to 0–1), `uint16` (0–65535 mapped to 0–1) or finite non-negative floats,
+still unanchored; float values above 1 are preserved. The channels must retain
+the corresponding scanner sensor measurements: anchoring does not undo a
+linear colour-space conversion that mixes them. A fixed capture/export scale
+per channel across the roll and D-min reference is an operator prerequisite, declared with
+`--input-state unanchored --assume-consistent-scale`. Missing metadata cannot
+establish linearity, reveal preprocessing or reconstruct a changed scale.
+
+```bash
+python3 engine/scan/tiff_to_exr.py --in-dir /path/to/merged --out-dir /path/to/roll_exr \
+    --dmin-file /path/to/merged/RGB_0006.tif --pick-dmin-roi --no-flats \
+    --input-state unanchored --assume-consistent-scale --frames 6
+```
+
+`--dmin-file` is required; no frame 0001 is assumed. For a negative, use a
+clean, unsaturated area of **developed but unexposed** rebate or frame gap,
+not undeveloped film. `--film-family` defaults to `negative`; `--roll`
+optionally names the JSON record. Use `--pick-dmin-roi` interactively or
+`--dmin-roi X0 Y0 X1 Y1` noninteractively, in integer source TIFF pixels.
+All frames and the D-min reference must have the same dimensions.
+
+Choose `--flats R G B` or `--no-flats` explicitly. TIFF flats must share the
+input's geometry and linear processing. Bayer RAW flats require a camera
+that retains its CFA, `raw_image_visible` geometry and orientation that
+exactly match the TIFF, and explicit `--raw-flat-geometry visible`. Selected
+CFA sites are fitted at native coordinates, combining the two greens; no
+demosaicing, stretching or cropping is used to make a flat match. Clipped
+flats are refused.
+
+D-min is measured after the same optional flat correction used for the
+frames. The per-channel gains are baked in exactly once before writing
+ZIP-compressed half-float EXRs, so the reference base reads 1 (density 0).
+The JSON records relative TIFF units. `--frames` optionally selects source
+numeric IDs: the example writes only `0006.exr` and the JSON. A subset must
+go to a **new output directory**. Replacing existing output requires
+`--replace` and is allowed only for the full set; a test subset must never
+replace a complete roll. Replacement requires a previous `tiff_to_exr.py`
+JSON frame manifest; an EXR not listed in that record causes refusal before
+any files are moved.
+
+---
+
 ## Resolve node chains
 
 Each process has its own chain, and Vision3 has two. Chains are **not

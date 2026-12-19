@@ -384,6 +384,16 @@ for this project. It runs this converter and the ColorChecker calibration in
 one window, and needs a Mac with Apple silicon on macOS 15 or later. The
 Python tools in this repository do the same jobs from a terminal.
 
+**Already-merged linear RGB TIFFs** use `engine/scan/tiff_to_exr.py`: one
+TIFF is one whole frame, with source numeric IDs and gaps preserved. It
+requires an explicit D-min file, ROI and flat choice, plus operator
+confirmation of unanchored linear input and a fixed per-channel
+capture/export scale. See [the TIFF workflow](docs/resolve.md#already-merged-linear-rgb-tiffs)
+for the command and input requirements.
+
+Run `python3 engine/scan/tiff_selftest.py` for synthetic regression checks.
+See also [5219 grading and verification notes](docs/5219-workflow.md).
+
 ## Regenerating the tables
 
 `data/` holds everything the engines require, so a fresh clone rebuilds every
