@@ -106,6 +106,7 @@ GRID = np.arange(400, 701, 1.0)
 DMAX = 3.30
 OFFSET_TOL = 5e-4
 GAIN_RANGE = 0.2           # slider range, the same as Print Adjustment's
+TRIM_RANGE = 0.25          # Gain R/G/B slider range: reaches a 3200 K source on daylight stock
 LOG2 = np.log10(2.0)
 SIMPLIFY_START = 5e-4      # first knot-removal tolerance, k
 SIMPLIFY_FLOOR = 1e-6
@@ -399,7 +400,7 @@ def contrast_set(full, rng):
     n = 6000
     parts.append(("contrast random", coloured(n), np.exp(rng.uniform(np.log(0.5), np.log(2.0), n)),
                   rng.uniform(-GAIN_RANGE, GAIN_RANGE, n), rng.uniform(0.05, 0.5, n),
-                  rng.uniform(-0.05, 0.05, (n, 3)) * (rng.random((n, 3)) < 0.3), rng.uniform(lo, hi, (n, 3))))
+                  rng.uniform(-TRIM_RANGE, TRIM_RANGE, (n, 3)) * (rng.random((n, 3)) < 0.3), rng.uniform(lo, hi, (n, 3))))
     box = [np.array(c) for c in np.array(np.meshgrid(*[[lo, 1.0, hi]] * 3)).reshape(3, -1).T if np.any(np.array(c) != 1.0)]
     lim = []
     for c in box:
@@ -627,9 +628,9 @@ HEAD = r"""// Print Adjustment.dctl -- gamma / gain on the negative, before a pr
 DEFINE_UI_PARAMS(gamma, Gamma, DCTLUI_SLIDER_FLOAT, 1.0, 0.5, 2.0, 0.01)
 DEFINE_UI_PARAMS(gain, Gain, DCTLUI_SLIDER_FLOAT, 0.0, -%(gainrange).1f, %(gainrange).1f, 0.001)
 DEFINE_UI_PARAMS(pivot, Pivot, DCTLUI_SLIDER_FLOAT, 0.22, 0.05, 0.5, 0.01)
-DEFINE_UI_PARAMS(gainR, Gain R, DCTLUI_SLIDER_FLOAT, 0.0, -0.05, 0.05, 0.001)
-DEFINE_UI_PARAMS(gainG, Gain G, DCTLUI_SLIDER_FLOAT, 0.0, -0.05, 0.05, 0.001)
-DEFINE_UI_PARAMS(gainB, Gain B, DCTLUI_SLIDER_FLOAT, 0.0, -0.05, 0.05, 0.001)
+DEFINE_UI_PARAMS(gainR, Gain R, DCTLUI_SLIDER_FLOAT, 0.0, -0.25, 0.25, 0.001)
+DEFINE_UI_PARAMS(gainG, Gain G, DCTLUI_SLIDER_FLOAT, 0.0, -0.25, 0.25, 0.001)
+DEFINE_UI_PARAMS(gainB, Gain B, DCTLUI_SLIDER_FLOAT, 0.0, -0.25, 0.25, 0.001)
 DEFINE_UI_PARAMS(literal, Literal Pow, DCTLUI_CHECK_BOX, 0)
 %(stockparam)s
 
@@ -743,9 +744,9 @@ def write_dctl(path, rows, slider):
 REFERENCE_DCTL = r"""DEFINE_UI_PARAMS(gamma, Gamma, DCTLUI_SLIDER_FLOAT, 1.0, 0.5, 2.0, 0.01)
 DEFINE_UI_PARAMS(gain, Gain, DCTLUI_SLIDER_FLOAT, 0.0, -0.2, 0.2, 0.001)
 DEFINE_UI_PARAMS(pivot, Pivot, DCTLUI_SLIDER_FLOAT, 0.22, 0.05, 0.5, 0.01)
-DEFINE_UI_PARAMS(gainR, Gain R, DCTLUI_SLIDER_FLOAT, 0.0, -0.05, 0.05, 0.001)
-DEFINE_UI_PARAMS(gainG, Gain G, DCTLUI_SLIDER_FLOAT, 0.0, -0.05, 0.05, 0.001)
-DEFINE_UI_PARAMS(gainB, Gain B, DCTLUI_SLIDER_FLOAT, 0.0, -0.05, 0.05, 0.001)
+DEFINE_UI_PARAMS(gainR, Gain R, DCTLUI_SLIDER_FLOAT, 0.0, -0.25, 0.25, 0.001)
+DEFINE_UI_PARAMS(gainG, Gain G, DCTLUI_SLIDER_FLOAT, 0.0, -0.25, 0.25, 0.001)
+DEFINE_UI_PARAMS(gainB, Gain B, DCTLUI_SLIDER_FLOAT, 0.0, -0.25, 0.25, 0.001)
 DEFINE_UI_PARAMS(literal, Literal Pow, DCTLUI_CHECK_BOX, 0)
 
 __DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p_R, float p_G, float p_B)
@@ -931,7 +932,7 @@ def main():
         if not same: fails.append("menu vs slider differ")
         N = 20000
         rr = np.column_stack([np.zeros(N), rng.integers(0, 2, N), rng.uniform(0.5, 2, N), rng.uniform(-0.2, 0.2, N),
-                              rng.uniform(0.05, 0.5, N), rng.uniform(-0.05, 0.05, (N, 3)) * (rng.random((N, 3)) < 0.5),
+                              rng.uniform(0.05, 0.5, N), rng.uniform(-TRIM_RANGE, TRIM_RANGE, (N, 3)) * (rng.random((N, 3)) < 0.5),
                               rng.uniform(0, 1, (N, 3))])
         rr[::5, 2] = 1.0; rr[::7, 3] = 0.0
         ok = run_c(exe, rr) == run_c(exe_pa, rr)

@@ -86,7 +86,7 @@ SCOPE = ("Node 2a and Gain R/G/B were estimated jointly on one frame. Node 2a is
          "on this chart's light and exposure, the scanner and the stock model: copy it to other clips of the roll as a "
          "hypothesis, and check it on frames under other light and exposure (a second chart frame, or the same chart on "
          "a known-good roll of the stock). Gain R/G/B hold this frame's light and any constant processing offset "
-         "within their range of +-0.05 (+-0.165 D); a larger cast, or one away from the 0.22 pivot, passes into node 2a "
+         "within their range of +-0.25 (+-0.825 D); a larger cast, or one away from the 0.22 pivot, passes into node 2a "
          "(the stage table lists the controls at a limit). They are tied to the current Gamma, Gain and Locus Stock. Re-set them per shot and re-fit after changing the master.")
 ROLL_TEXT = ("Illustration only; the tool makes no per-frame decision. "
              "The after render applies the recommended node 2a values and the node 3 master with this frame's Gain R/G/B.")
